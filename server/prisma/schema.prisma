@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// utenti
+
+model Utente {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String   @unique
+  passwordHash String   @map("password_hash")
+  ruolo        String   @default("utente") // "admin" | "utente"
+  attivo       Boolean  @default(true)
+  created_at     DateTime @default(now()) @map("creato_il")
+  updated_at DateTime @updatedAt @map("updated_il")
+
+  scene        Scena[]
+  messaggi     Messaggio[]
+  attivita     Attivita[]
+  iscrizioni   IscrizionePush[]
+
+  @@map("utenti")
+}
+
+// chat con TARS
+
+model Messaggio {
+  id       Int      @id @default(autoincrement())
+  utenteId String   @map("utente_id") @db.Uuid
+  autore   String   // "utente" | "tars"
+  testo    String
+  created_at DateTime @default(now()) @map("creato_il")
+
+  utente   Utente   @relation(fields: [utenteId], references: [id], onDelete: Cascade)
+
+  @@index([utenteId, created_at])
+  @@map("messaggi")
+}
+
+// scene
+
+model Scena {
+  id           String   @id @default(uuid()) @db.Uuid
+  nome         String   @unique
+  icona        String?
+  descrizione  String?
+  creataDaId   String?  @map("creata_da_id") @db.Uuid
+  created_at     DateTime @default(now()) @map("created_at")
+  updated_at DateTime @updatedAt @map("updated_at")
+
+  creataDa       Utente?            @relation(fields: [creataDaId], references: [id], onDelete: SetNull)
+  luci           ImpostazioneLuce[]
+  programmazioni Programmazione[]
+
+  @@map("scene")
+}
+
+model ImpostazioneLuce {
+  id         Int     @id @default(autoincrement())
+  scenaId    String  @map("scena_id") @db.Uuid
+  entityId   String  @map("entity_id") // es. "light.osram_matter_classic_a_60w_rgbw"
+  accesa     Boolean
+  colore     String? // "#ff0000", 
+  kelvin     Int?    // 2700-6500, 
+  luminosita Int?    // 1-100
+
+  scena      Scena   @relation(fields: [scenaId], references: [id], onDelete: Cascade)
+
+  @@unique([scenaId, entityId])
+  @@map("impostazioni_luce")
+}
+
+// programmazioni a orario
+
+model Programmazione {
+  id              String    @id @default(uuid()) @db.Uuid
+  scenaId         String    @map("scena_id") @db.Uuid
+  orario          String    // "22:30"
+  giorni          String[]  // ["lun", "mar", ...]; vuoto = tutti i giorni
+  attiva          Boolean   @default(true)
+  ultimaEsecuzione DateTime? @map("ultima_esecuzione")
+  created_at        DateTime  @default(now()) @map("created_at")
+  updated_at    DateTime  @updatedAt @map("updated_at")
+
+  scena           Scena     @relation(fields: [scenaId], references: [id], onDelete: Cascade)
+
+  @@map("programmazioni")
+}
+
+// registro attività
+
+model Attivita {
+  id          Int      @id @default(autoincrement())
+  origine     String   // "voce" | "chat" | "pannello" | "scena" | "programmazione"
+  descrizione String   // "Atmosfera rossa al 30%"
+  entityId    String?  @map("entity_id")
+  esito       String   @default("ok") // "ok" | "errore"
+  utenteId    String?  @map("utente_id") @db.Uuid
+  created_at    DateTime @default(now()) @map("created_at")
+
+  utente      Utente?  @relation(fields: [utenteId], references: [id], onDelete: SetNull)
+
+  @@index([created_at])
+  @@index([origine])
+  @@map("attivita")
+}
+
+// notifiche push
+
+model IscrizionePush {
+  id       String   @id @default(uuid()) @db.Uuid
+  utenteId String   @map("utente_id") @db.Uuid
+  endpoint String   @unique
+  p256dh   String
+  auth     String
+  created_at DateTime @default(now()) @map("created_at")
+
+  utente   Utente   @relation(fields: [utenteId], references: [id], onDelete: Cascade)
+
+  @@map("iscrizioni_push")
+}
