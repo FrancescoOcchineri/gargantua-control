@@ -1,0 +1,132 @@
+:root {
+  --sfondo: #050505;
+  --testo: #ffffff;
+  --tenue: #8d8b86;
+  --linea: #2a2a2a;
+  --oro: #e9c88f;
+  --verde: #6fdc9a;
+  --rosso: #ff6b5b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 2rem 1.5rem;
+  color: var(--testo);
+  background: var(--sfondo);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  text-align: center;
+}
+
+/* Un buco nero minimale: un cerchio nero con un sottile alone dorato. */
+.gargantua {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--sfondo);
+  box-shadow:
+    0 0 0 1px rgba(233, 200, 143, 0.55),
+    0 0 18px 2px rgba(233, 200, 143, 0.25),
+    0 0 60px 12px rgba(233, 200, 143, 0.08);
+}
+
+h1 {
+  font-weight: 300;
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+  letter-spacing: 0.08em;
+}
+
+.descrizione {
+  color: var(--testo);
+}
+
+/* ---------- stato del server ---------- */
+
+.stato {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  color: var(--testo);
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+}
+
+.punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tenue);
+}
+
+.stato[data-esito="ok"] .punto {
+  background: var(--verde);
+  box-shadow: 0 0 8px var(--verde);
+}
+
+.stato[data-esito="errore"] .punto {
+  background: var(--rosso);
+  box-shadow: 0 0 8px var(--rosso);
+}
+
+/* ---------- collegamenti ---------- */
+
+.collegamenti {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.collegamenti a {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+  color: var(--testo);
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.collegamenti a:hover,
+.collegamenti a:focus-visible {
+  border-color: var(--oro);
+  color: var(--oro);
+}
+
+.collegamenti a.principale {
+  color: var(--sfondo);
+  background: var(--oro);
+  border-color: var(--oro);
+}
+
+.collegamenti a.principale:hover,
+.collegamenti a.principale:focus-visible {
+  color: var(--sfondo);
+  background: #f3d7a6;
+}
+
+footer {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--testo);
+}

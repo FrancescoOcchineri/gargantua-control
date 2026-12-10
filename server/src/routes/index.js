@@ -11,6 +11,13 @@ import attivitaRoutes from "./attivita.routes.js";
 const router = Router();
 
 // Pubbliche
+router.get("/", (req, res) => {
+  res.json({
+    nome: "gargantua-control API",
+    versione: "1.0.0",
+    documentazione: "/api/docs",
+  });
+});
 router.use("/health", healthRoutes);
 router.use("/auth", authRoutes);
 

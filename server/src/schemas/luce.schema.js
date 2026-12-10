@@ -59,3 +59,7 @@ export const impostazioneLuceSchema = conRegoleLuce(
     kelvin: kelvin.optional(),
   }),
 );
+
+export const luceParametriSchema = z.object({
+  id: z.string().min(1),
+});

@@ -1,10 +1,5 @@
-import { z } from "zod";
 import * as authService from "../services/auth.service.js";
-
-const credenzialiSchema = z.object({
-  username: z.string().trim().min(1),
-  password: z.string().min(1),
-});
+import { credenzialiSchema } from "../schemas/auth.schema.js";
 
 export async function login(req, res) {
   const { username, password } = credenzialiSchema.parse(req.body);

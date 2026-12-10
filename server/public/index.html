@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>gargantua-control</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/stile.css" />
+    <script src="/stato.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="gargantua" aria-hidden="true"></div>
+
+      <h1>gargantua-control</h1>
+      <p class="descrizione">
+        API del pannello domestico di TARS: luci, scene, programmazioni e chat
+        con l'assistente.
+      </p>
+
+      <p class="stato" id="stato" data-esito="attesa">
+        <span class="punto"></span>
+        <span id="testo-stato">Controllo in corso…</span>
+      </p>
+
+      <nav class="collegamenti">
+        <a class="principale" href="/api/docs/">Documentazione API</a>
+        <a href="/api/docs/openapi.json">OpenAPI JSON</a>
+      </nav>
+    </main>
+  </body>
+</html>
