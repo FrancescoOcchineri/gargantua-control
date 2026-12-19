@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { svuotaDatabase, creaUtente, tokenPer, PASSWORD } from "./helpers.js";
+import { prisma } from "../src/db/prisma.js";
 
 describe("POST /api/auth/login", () => {
   beforeEach(async () => {
@@ -99,5 +100,51 @@ describe("GET /api/auth/me", () => {
 
     expect(risposta.status).toBe(401);
     expect(risposta.body.errore).toMatch(/scaduta/i);
+  });
+});
+
+describe("richiediAuth", () => {
+  beforeEach(svuotaDatabase);
+
+  it("un utente disattivato dopo il login non passa più", async () => {
+    const utente = await creaUtente({ username: "mario" });
+    const token = tokenPer(utente);
+    await prisma.utente.update({
+      where: { id: utente.id },
+      data: { attivo: 0 },
+    });
+
+    const risposta = await request(app)
+      .get("/api/scene")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(risposta.status).toBe(401);
+  });
+
+  it("un utente eliminato non passa più", async () => {
+    const utente = await creaUtente({ username: "mario" });
+    const token = tokenPer(utente);
+    await prisma.utente.delete({ where: { id: utente.id } });
+
+    const risposta = await request(app)
+      .get("/api/scene")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(risposta.status).toBe(401);
+  });
+
+  it("un admin retrocesso perde subito i permessi", async () => {
+    const utente = await creaUtente({ username: "mario", ruolo: "admin" });
+    const token = tokenPer(utente);
+    await prisma.utente.update({
+      where: { id: utente.id },
+      data: { ruolo: "utente" },
+    });
+
+    const risposta = await request(app)
+      .delete("/api/attivita")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(risposta.status).toBe(403);
   });
 });

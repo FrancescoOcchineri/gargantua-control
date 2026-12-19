@@ -56,7 +56,7 @@ Il browser parla solo con Express. I token di Home Assistant restano sul server.
 
 - **Password** salvate con bcrypt, mai restituite dalle API.
 - **Login** limitato a 10 tentativi sbagliati ogni 15 minuti. La risposta è la stessa per password errata e utente inesistente, e anche in quel caso viene confrontato un hash finto, per non rivelare dai tempi quali utenti esistono.
-- **Accesso con JWT** a scadenza. Senza token sono raggiungibili solo il login, lo stato del server e la documentazione.
+- **Accesso con JWT** a scadenza. A ogni richiesta l'utente viene riletto dal database, quindi disattivarlo o cambiargli ruolo ha effetto subito. Senza token sono raggiungibili solo il login, lo stato del server e la documentazione.
 - **Ruoli**: solo un admin può svuotare il registro delle attività.
 - **Dati in ingresso** controllati con Zod. I campi non previsti nei comandi e nelle scene vengono rifiutati, e il corpo di una richiesta non può superare i 10 KB.
 - **Header HTTP** impostati con Helmet, e CORS aperto solo alle origini configurate.

@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
+import { utenteCorrente } from "../services/auth.service.js";
 
-export function richiediAuth(req, res, next) {
+export async function richiediAuth(req, res, next) {
   const intestazione = req.headers.authorization;
 
   if (!intestazione?.startsWith("Bearer ")) {
@@ -10,10 +11,9 @@ export function richiediAuth(req, res, next) {
 
   const token = intestazione.slice("Bearer ".length);
 
+  let payload;
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET);
-    req.utente = { id: Number(payload.sub), ruolo: payload.ruolo };
-    next();
+    payload = jwt.verify(token, env.JWT_SECRET);
   } catch (errore) {
     if (errore instanceof jwt.TokenExpiredError) {
       return res
@@ -22,4 +22,12 @@ export function richiediAuth(req, res, next) {
     }
     return res.status(401).json({ errore: "Accesso non autorizzato" });
   }
+
+  const utente = await utenteCorrente(Number(payload.sub));
+  if (!utente) {
+    return res.status(401).json({ errore: "Accesso non autorizzato" });
+  }
+
+  req.utente = utente;
+  next();
 }
