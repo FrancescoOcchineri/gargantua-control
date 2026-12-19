@@ -1,4 +1,10 @@
 node_modules
 .env
 .env.test
-server/src/generated/prisma
+src/generated
+
+# Guide per assistenti AI
+.agents
+.claude
+.windsurf
+skills-lock.json
