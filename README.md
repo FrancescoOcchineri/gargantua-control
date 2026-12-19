@@ -1,81 +1,83 @@
 # gargantua-control
 
-Un'applicazione per gestire casa mia: luci, scene, programmazioni a orario e TARS, il mio assistente domestico.
+An app to run my home: lights, scenes, schedules and TARS, my home assistant.
 
-Il nome viene da _Interstellar_: Gargantua è il buco nero, TARS il robot.
+The name comes from _Interstellar_: Gargantua is the black hole, TARS is the robot.
 
-## Perché l'ho fatto
+## Why I built it
 
-In casa uso già Home Assistant per le luci e un assistente basato su Rasa, che gira su un Raspberry Pi. Volevo un posto solo da cui usarli, con le mie scene, gli orari e uno storico di quello che succede.
+At home I already use Home Assistant for the lights and an assistant based on Rasa, running on a Raspberry Pi. I wanted a single place to control them from, with my own scenes, schedules and a history of what happens.
 
-È anche il progetto con cui mi alleno su un'applicazione completa, dal database all'interfaccia.
+It's also the project I use to practise building a complete application, from the database to the interface.
 
-## Cosa fa
+## What it does
 
-**Dal pannello web**
+**From the web panel**
 
-- accendere, spegnere e regolare le luci: luminosità, bianco e colore
-- creare scene partendo dallo stato attuale delle luci, attivarle ed eliminarle
+- turn lights on and off and adjust them: brightness, white temperature and colour
+- create scenes from the current state of the lights, activate them and delete them
+- schedule a scene at a given time, on the days I choose
 
-**Dalle API**
+**From the API**
 
-- tutto quello che fa il pannello
-- programmare una scena a un certo orario, nei giorni scelti
-- parlare con TARS e rileggere la cronologia
-- consultare il registro delle attività
+- everything the panel does
+- talk to TARS and read the chat history
+- browse the activity log
 
-## Com'è fatto
+## How it's built
 
 ```text
 React  ──►  Express  ──►  PostgreSQL
-                     ──►  Home Assistant   (luci)
+                     ──►  Home Assistant   (lights)
                      ──►  Rasa             (TARS)
 ```
 
-Il browser parla solo con Express. I token di Home Assistant restano sul server.
+The browser only talks to Express. The Home Assistant tokens stay on the server.
 
-**Backend:** Node.js, Express 5, PostgreSQL, Prisma 7, Zod, JWT, Vitest e Supertest
+**Backend:** Node.js, Express 5, PostgreSQL, Prisma 7, Zod, JWT, Vitest and Supertest
 
 **Frontend:** React 19, Vite, React Router, TanStack Query, CSS
 
-## Alcune scelte
+The code, the API and the interface are in Italian.
 
-**Uno schema solo per validazione e documentazione.** Gli schemi Zod controllano i dati in ingresso, e dagli stessi schemi viene generata la documentazione OpenAPI. Se cambio un campo o un limite, la documentazione si aggiorna con lui.
+## Some choices
 
-**Una scena può riuscire a metà.** Se una lampada è scollegata, le altre si accendono lo stesso. L'API risponde con l'esito di ogni luce e l'interfaccia dice quale non ha funzionato.
+**One schema for validation and documentation.** Zod schemas check the incoming data, and the OpenAPI documentation is generated from those same schemas. If I change a field or a limit, the documentation changes with it.
 
-**`fetch` invece di axios.** Mi servivano il token, errori uniformi e la gestione della sessione scaduta: sta tutto in un file, `client/src/api/client.js`.
+**A scene can partly succeed.** If one lamp is disconnected, the others still turn on. The API returns the result for each light, and the interface says which one didn't work.
 
-**I cursori non intasano la rete.** Trascinando la luminosità parte una sola richiesta, quando ci si ferma.
+**`fetch` instead of axios.** I needed the token, consistent errors and expired session handling: it all fits in one file, `client/src/api/client.js`.
 
-**Le programmazioni non partono due volte.** Il server controlla gli orari ogni 30 secondi, quindi nello stesso minuto passa più volte. Prima di attivare la scena segna l'esecuzione sul database con un aggiornamento condizionato: se risulta già eseguita in quel minuto, la salta. Gli orari seguono il fuso italiano, anche se il server lavora in UTC.
+**Sliders don't flood the network.** Dragging the brightness sends a single request, once you stop.
 
-**Il registro non blocca i comandi.** Comandi alle luci, scene attivate e messaggi a TARS vengono registrati con origine ed esito. Se la scrittura nel registro fallisce, la luce si accende lo stesso.
+**Schedules don't run twice.** The server checks the times every 30 seconds, so it goes over the same minute more than once. Before activating a scene it marks the run in the database with a conditional update: if it already ran in that minute, it's skipped. Times follow the Italian time zone, even if the server runs in UTC.
 
-## Sicurezza
+**The log doesn't block commands.** Light commands, activated scenes and messages to TARS are logged with their origin and result. If writing to the log fails, the light still turns on.
 
-- **Password** salvate con bcrypt, mai restituite dalle API.
-- **Login** limitato a 10 tentativi sbagliati ogni 15 minuti. La risposta è la stessa per password errata e utente inesistente, e anche in quel caso viene confrontato un hash finto, per non rivelare dai tempi quali utenti esistono.
-- **Accesso con JWT** a scadenza. A ogni richiesta l'utente viene riletto dal database, quindi disattivarlo o cambiargli ruolo ha effetto subito. Senza token sono raggiungibili solo il login, lo stato del server e la documentazione.
-- **Ruoli**: solo un admin può svuotare il registro delle attività.
-- **Dati in ingresso** controllati con Zod. I campi non previsti nei comandi e nelle scene vengono rifiutati, e il corpo di una richiesta non può superare i 10 KB.
-- **Header HTTP** impostati con Helmet, e CORS aperto solo alle origini configurate.
-- **Errori** senza dettagli interni in produzione: quelli imprevisti finiscono nei log del server.
-- **Segreti** solo nei file `.env`, esclusi da git. All'avvio la configurazione viene controllata: se manca qualcosa, o la chiave dei JWT è troppo corta, il server non parte.
+## Security
 
-## Avviarlo in locale
+- **Passwords** are stored with bcrypt and never returned by the API.
+- **Login** is limited to 10 failed attempts every 15 minutes. The response is the same for a wrong password and an unknown user, and in that case a fake hash is compared too, so response times don't reveal which users exist.
+- **JWT access** with an expiry. The user is read again from the database on every request, so disabling them or changing their role takes effect immediately. Without a token, only the login, the server status and the documentation are reachable.
+- **Roles**: only an admin can clear the activity log.
+- **Incoming data** is checked with Zod. Unexpected fields in commands and scenes are rejected, and a request body can't exceed 10 KB.
+- **HTTP headers** are set with Helmet, and CORS is open only to the configured origins.
+- **Errors** don't expose internal details in production: unexpected ones go to the server logs.
+- **Secrets** live only in `.env` files, excluded from git. The configuration is checked at startup: if something is missing, or the JWT key is too short, the server doesn't start.
 
-Servono Node.js (io uso la versione 24) e Docker.
+## Running it locally
 
-1. Copia `.env.example` in `.env`, sia nella cartella principale sia in `server/`, e compila i valori. Utente e password del database devono coincidere nei due file.
+You need Node.js (I use version 24) and Docker.
 
-2. Avvia il database dalla cartella principale:
+1. Copy `.env.example` to `.env`, both in the root folder and in `server/`, and fill in the values. The database user and password must match in the two files.
+
+2. Start the database from the root folder:
 
    ```bash
    docker compose up -d
    ```
 
-3. Avvia il backend:
+3. Start the backend:
 
    ```bash
    cd server
@@ -86,9 +88,9 @@ Servono Node.js (io uso la versione 24) e Docker.
    npm run dev
    ```
 
-   Il seed crea l'utente admin con le credenziali scritte in `server/.env`.
+   The seed creates the admin user with the credentials set in `server/.env`.
 
-4. In un altro terminale, avvia il frontend:
+4. In another terminal, start the frontend:
 
    ```bash
    cd client
@@ -96,28 +98,28 @@ Servono Node.js (io uso la versione 24) e Docker.
    npm run dev
    ```
 
-Il pannello è su `http://localhost:5173`, la documentazione delle API su `http://localhost:3000/api/docs`.
+The panel is at `http://localhost:5173`, the API documentation at `http://localhost:3000/api/docs`.
 
-Senza Home Assistant e Rasa l'applicazione parte lo stesso: basta un indirizzo valido nel `.env`. Login ed elenco delle scene funzionano, mentre luci e chat mostrano un errore.
+The app also starts without Home Assistant and Rasa: any valid address in `.env` will do. Login and the scene list work, while lights and chat show an error.
 
-## Test
+## Tests
 
-I test sono di integrazione: mandano richieste HTTP vere all'API e usano un database PostgreSQL separato. Solo Home Assistant è simulato, così posso provare anche i guasti. Coprono tra l'altro:
+These are integration tests: they send real HTTP requests to the API and use a separate PostgreSQL database. Only Home Assistant is simulated, so I can test failures too. Among other things, they cover:
 
-- login, token scaduti, utenti disattivati e permessi
-- validazione, header di sicurezza e CORS
-- conversione dei comandi verso Home Assistant e luci scollegate
-- scene attivate solo in parte
-- programmazioni: doppia esecuzione, giorni, fuso orario
-- corrispondenza tra documentazione e schemi
+- login, expired tokens, disabled users and permissions
+- validation, security headers and CORS
+- converting commands for Home Assistant, and disconnected lights
+- partly activated scenes
+- schedules: double runs, days, time zone
+- documentation matching the schemas
 
 ```bash
 cd server
 npm test
 ```
 
-La configurazione sta in `server/.env.test`, con le stesse variabili di `server/.env`. Il database deve avere un nome che finisce con `_test`, altrimenti i test si rifiutano di partire: a ogni esecuzione viene svuotato.
+The configuration is in `server/.env.test`, with the same variables as `server/.env`. The database name must end in `_test`, otherwise the tests refuse to start: it gets emptied on every run.
 
-## Autore
+## Author
 
 Francesco Occhineri, [GitHub](https://github.com/FrancescoOcchineri)

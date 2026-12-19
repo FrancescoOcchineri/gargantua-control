@@ -21,7 +21,10 @@ export function useEliminaScena() {
 
   return useMutation({
     mutationFn: sceneApi.eliminaScena,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: CHIAVE }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CHIAVE });
+      queryClient.invalidateQueries({ queryKey: ["programmazioni"] });
+    },
   });
 }
 

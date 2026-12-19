@@ -19,6 +19,7 @@ export function AuthProvider({ children }) {
 
   function esci() {
     cancellaToken();
+    queryClient.clear();
     setUtente(null);
   }
 
