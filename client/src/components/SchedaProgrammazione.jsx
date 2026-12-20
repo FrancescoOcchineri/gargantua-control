@@ -4,11 +4,7 @@ import {
 } from "../hooks/useProgrammazioni.js";
 import { descriviGiorni } from "../utils/giorni.js";
 import { MessaggioErrore } from "./MessaggioErrore.jsx";
-
-const formatoData = new Intl.DateTimeFormat("it-IT", {
-  dateStyle: "short",
-  timeStyle: "short",
-});
+import { formattaData } from "../utils/date.js";
 
 export function SchedaProgrammazione({ programmazione, alModifica }) {
   const salva = useSalvaProgrammazione();
@@ -43,7 +39,7 @@ export function SchedaProgrammazione({ programmazione, alModifica }) {
         <p className="tenue">{descriviGiorni(giorni)}</p>
         {ultimaEsecuzione && (
           <p className="tenue">
-            Ultima volta: {formatoData.format(new Date(ultimaEsecuzione))}
+            Ultima volta: {formattaData(ultimaEsecuzione)}
           </p>
         )}
       </div>

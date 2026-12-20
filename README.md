@@ -12,17 +12,13 @@ It's also the project I use to practise building a complete application, from th
 
 ## What it does
 
-**From the web panel**
-
 - turn lights on and off and adjust them: brightness, white temperature and colour
 - create scenes from the current state of the lights, activate them and delete them
 - schedule a scene at a given time, on the days I choose
-
-**From the API**
-
-- everything the panel does
 - talk to TARS and read the chat history
-- browse the activity log
+- browse the activity log, filtered by origin and result
+
+Everything is available both from the web panel and from the REST API.
 
 ## How it's built
 
