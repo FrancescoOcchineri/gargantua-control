@@ -426,3 +426,35 @@ input[type="checkbox"] {
   gap: 0.75rem;
   margin: 1rem 0;
 }
+
+.filtri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.filtri label {
+  flex: 1 1 12rem;
+  color: var(--tenue);
+}
+
+.registro {
+  margin-bottom: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.registro.vecchio {
+  opacity: 0.5;
+}
+
+.registro li {
+  padding: 0.75rem 0;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--linea);
+}
+
+.registro .tenue {
+  font-size: 0.85rem;
+}
