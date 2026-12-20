@@ -17,11 +17,11 @@ It's also the project I use to practise building a complete application, from th
 - turn lights on and off and adjust them: brightness, white temperature and colour
 - create scenes from the current state of the lights, activate them and delete them
 - schedule a scene at a given time, on the days I choose
+- talk to TARS and read the chat history
 
 **From the API**
 
 - everything the panel does
-- talk to TARS and read the chat history
 - browse the activity log
 
 ## How it's built
