@@ -1,5 +1,7 @@
 # gargantua-control
 
+[![CI](https://github.com/FrancescoOcchineri/gargantua-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FrancescoOcchineri/gargantua-control/actions/workflows/ci.yml)
+
 An app to run my home: lights, scenes, schedules and TARS, my home assistant.
 
 The name comes from _Interstellar_: Gargantua is the black hole, TARS is the robot.
@@ -114,7 +116,9 @@ cd server
 npm test
 ```
 
-The configuration is in `server/.env.test`, with the same variables as `server/.env`. The database name must end in `_test`, otherwise the tests refuse to start: it gets emptied on every run.
+Before the first run, copy `server/.env.test.example` to `server/.env.test` and set your local database credentials. The database name must end in `_test`, otherwise the tests refuse to start: it gets emptied on every run.
+
+The same tests, plus the client lint and build, run on GitHub Actions for every pull request.
 
 ## Author
 
